@@ -98,6 +98,25 @@
     .crew-name { font-size: 12px; font-weight: 630; }
     .crew-role { color: var(--muted); font-size: 10px; }
     .salary { white-space: nowrap; color: #d3deed; font-size: 11px; }
+    .mission-list { display: grid; gap: 8px; margin-top: 11px; }
+    .mission-card { width: 100%; padding: 10px; border: 1px solid #2a3a51; border-radius: 9px; background: #0e1726; color: var(--text); text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+    .mission-card:hover:not(:disabled), .mission-card.signed { border-color: var(--cyan); background: #132431; }
+    .mission-card:disabled:not(.signed) { opacity: .48; cursor: not-allowed; }
+    .mission-title { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 650; }
+    .mission-title span:last-child { color: var(--cyan); font-size: 10px; }
+    .mission-desc { color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .mission-detail { color: #cbd9e9; font-size: 9px; margin-top: 5px; }
+    .flight-ui { margin: 15px 0 5px; padding: 13px; border: 1px solid #344962; border-radius: 11px; background: #0a1320; }
+    .flight-ui[hidden] { display: none; }
+    .flight-instruction { min-height: 34px; margin: 0 0 10px; color: var(--amber); font-size: 12px; }
+    .flight-track { height: 48px; position: relative; border: 1px solid #344761; border-radius: 9px; background: linear-gradient(90deg, #5b313c, #315c50 32%, #315c50 68%, #5b313c); }
+    .flight-center { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; border-left: 1px dashed #dfffee; opacity: .8; }
+    .flight-marker { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 21px; transition: left .08s linear; }
+    .flight-stats { display: flex; justify-content: space-between; margin-top: 7px; color: var(--muted); font-size: 10px; }
+    .flight-stats strong { color: var(--text); }
+    .steering-controls { display: flex; gap: 8px; margin-top: 11px; }
+    .steering-controls .btn { flex: 1; touch-action: none; user-select: none; }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; align-items: center; }
     .hire-grid { display: grid; gap: 7px; margin-top: 12px; }
     .hire-option { width: 100%; display: flex; align-items: center; text-align: left; gap: 9px; padding: 9px 10px; border: 1px solid #2a3a51; border-radius: 9px; background: #0e1726; color: var(--text); cursor: pointer; transition: border-color .15s, background .15s; }
     .hire-option:hover:not(:disabled) { border-color: var(--cyan); background: #132233; }
@@ -158,7 +177,7 @@
     </header>
 
     <section class="metrics" aria-label="Company finances">
-      <div class="metric"><div class="metric-label">Company funds</div><div class="metric-value" id="funds">$2,500,000</div><div class="metric-foot">Available to spend</div></div>
+      <div class="metric"><div class="metric-label">Company funds</div><div class="metric-value" id="funds">$5,000,000</div><div class="metric-foot">Available to spend</div></div>
       <div class="metric"><div class="metric-label">Daily payroll</div><div class="metric-value" id="payroll">$0</div><div class="metric-foot">Paid each workday</div></div>
       <div class="metric"><div class="metric-label">Days to launch</div><div class="metric-value" id="days-left">—</div><div class="metric-foot">Estimated at current pace</div></div>
       <div class="metric"><div class="metric-label">Company reputation</div><div class="metric-value" id="reputation">★★☆☆☆</div><div class="metric-foot">Earn trust with successful missions</div></div>
@@ -178,7 +197,7 @@
           <div class="pad-ground"></div>
         </div>
         <div class="mission-bar">
-          <div class="mission-row"><div class="mission-name">Project First Light</div><div class="phase" id="phase">Awaiting crew</div></div>
+          <div class="mission-row"><div class="mission-name" id="project-name">First Light test flight</div><div class="phase" id="phase">Awaiting crew</div></div>
           <div class="progress-track" role="progressbar" aria-label="Rocket construction progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progress"></div></div>
           <div class="progress-meta"><span id="progress-label">Hire a crew to begin construction</span><strong id="progress-percent">0%</strong></div>
           <div class="build-steps" id="build-steps">
@@ -188,6 +207,14 @@
       </section>
 
       <aside class="side">
+        <section class="panel">
+          <div class="panel-head"><h2>Mission contracts</h2><span class="eyebrow">CLIENT BOARD</span></div>
+          <div class="panel-body">
+            <div class="crew-summary">Sign a contract before launch. Improve your rocket and steer carefully to complete it.</div>
+            <div class="mission-list" id="mission-list"></div>
+            <div class="eyebrow" style="margin-top:9px">Fictional game contracts; not affiliated with NASA or SpaceX.</div>
+          </div>
+        </section>
         <section class="panel">
           <div class="panel-head"><h2>AI crew</h2><span class="crew-summary" id="crew-count">0 specialists</span></div>
           <div class="panel-body">
@@ -219,7 +246,20 @@
       <div class="modal-emoji" id="modal-emoji">🚀</div>
       <h2 id="modal-title">Mission report</h2>
       <p id="modal-copy"></p>
-      <button class="btn primary" id="modal-close" type="button">Back to mission control</button>
+      <div class="flight-ui" id="flight-ui" hidden>
+        <p class="flight-instruction" id="flight-instruction">Keep the rocket in the green guidance corridor.</p>
+        <div class="flight-track" aria-label="Rocket flight guidance corridor">
+          <div class="flight-center"></div>
+          <div class="flight-marker" id="flight-marker">🚀</div>
+        </div>
+        <div class="flight-stats"><span>FLIGHT TIME <strong id="flight-time">10s</strong></span><span>GUIDANCE <strong id="flight-score">100%</strong></span></div>
+        <div class="steering-controls">
+          <button class="btn" type="button" data-steer="-1">← Steer left</button>
+          <button class="btn" type="button" data-steer="1">Steer right →</button>
+        </div>
+        <div class="eyebrow" style="margin-top:7px">Use ← / → or A / D on your keyboard. Hold to correct the drift.</div>
+      </div>
+      <div class="modal-actions"><button class="btn primary" id="modal-close" type="button">Back to mission control</button></div>
     </div>
   </div>
 
@@ -232,8 +272,13 @@
         { id: "scientist", title: "Propulsion scientist", icon: "🧪", salary: 22000, cost: 39000, speed: 2.6, quality: 9 },
         { id: "pilot", title: "AI test pilot", icon: "🛰️", salary: 19000, cost: 32000, speed: 3.2, quality: 7 }
       ];
+      const missions = [
+        { id: "nasa-station", client: "NASA", title: "Orbital Station Resupply", description: "Deliver a supply capsule to an orbital research station.", quality: 10, guidance: 58, reward: 1450000 },
+        { id: "spacex-lunar", client: "SpaceX", title: "Lunar Pathfinder", description: "Send a communications probe toward the Moon.", quality: 16, guidance: 68, reward: 2350000 },
+        { id: "nasa-relay", client: "NASA", title: "Lunar Relay Satellite", description: "Deploy a relay satellite for a future lunar expedition.", quality: 21, guidance: 76, reward: 3400000 }
+      ];
       const defaults = {
-        funds: 5000000, day: 1, crew: [], progress: 0, quality: 0,
+        funds: 5000000, day: 1, crew: [], progress: 0, quality: 0, contractId: null, rocketNumber: 1,
         launched: false, reputation: 2, log: [{ day: 1, text: "OrbitWorks is open for business. The board is counting on you." }]
       };
       let state;
@@ -245,6 +290,8 @@
       } catch {
         state = { ...defaults, log: [...defaults.log] };
       }
+      let flight = null;
+      let flightTimer = null;
 
       const $ = (id) => document.getElementById(id);
       const money = (amount) => "$" + Math.max(0, Math.floor(amount)).toLocaleString("en-US");
@@ -271,6 +318,14 @@
         $("days-left").textContent = state.launched ? "Complete" : (workRate() ? Math.max(1, Math.ceil((100 - state.progress) / workRate())) : "—");
         $("reputation").textContent = "★".repeat(state.reputation) + "☆".repeat(5 - state.reputation);
         $("crew-count").textContent = `${state.crew.length} ${state.crew.length === 1 ? "specialist" : "specialists"}`;
+        const activeMission = missions.find(mission => mission.id === state.contractId);
+        $("project-name").textContent = activeMission ? activeMission.title : "First Light test flight";
+        $("ship-tag").textContent = `OW-${String(state.rocketNumber).padStart(2, "0")} · HEAVY LIFT`;
+        $("mission-list").innerHTML = missions.map(mission => {
+          const signed = state.contractId === mission.id;
+          const disabled = state.launched || (state.contractId && !signed);
+          return `<button class="mission-card ${signed ? "signed" : ""}" type="button" data-mission="${mission.id}" aria-pressed="${signed}" ${disabled ? "disabled" : ""}><div class="mission-title"><span>${mission.client} · ${mission.title}</span><span>${signed ? "SIGNED ✓" : "SIGN CONTRACT"}</span></div><div class="mission-desc">${mission.description}</div><div class="mission-detail">Quality ${mission.quality}+ · guidance ${mission.guidance}%+ · payout ${money(mission.reward)}</div></button>`;
+        }).join("");
         $("crew-list").innerHTML = state.crew.length
           ? state.crew.map((member, index) => `<div class="crew"><div class="avatar">${member.icon}</div><div class="crew-info"><div class="crew-name">${escapeHtml(member.name)}</div><div class="crew-role">${escapeHtml(member.title)}</div></div><div class="salary">${money(member.salary)}<br><span class="eyebrow">/ day</span></div></div>`).join("")
           : '<div class="crew-summary">No one hired yet. Pick your first specialist below.</div>';
@@ -281,12 +336,12 @@
         const progress = Math.min(100, Math.floor(state.progress));
         document.querySelector(".rocket").style.setProperty("--build-scale", `${progress / 100}`);
         $("rocket-wrap").classList.toggle("launching", state.launched);
-        $("pad-label").textContent = state.launched ? "MISSION COMPLETE · FIRST LIGHT IN ORBIT" : "ORBITWORKS LAUNCH COMPLEX · PAD 01";
+        $("pad-label").textContent = state.launched ? "MISSION COMPLETE · ROCKET IN ORBIT" : "ORBITWORKS LAUNCH COMPLEX · PAD 01";
         $("progress").style.width = `${progress}%`;
         $("progress-percent").textContent = `${progress}%`;
         $("progress").parentElement.setAttribute("aria-valuenow", progress);
         $("phase").textContent = phaseName();
-        $("progress-label").textContent = state.launched ? "Mission complete — your rocket reached orbit" : state.crew.length ? (progress === 100 ? "All systems ready for launch" : "AI crew are building your first orbital rocket") : "Hire a crew to begin construction";
+        $("progress-label").textContent = state.launched ? "Mission complete — your rocket reached orbit" : state.crew.length ? (progress === 100 ? "All systems ready for launch" : "AI crew are building your rocket") : "Hire a crew to begin construction";
         const currentStep = Math.min(3, Math.floor(progress / 25));
         document.querySelectorAll(".step").forEach((el, i) => {
           el.classList.toggle("done", progress === 100 || i < currentStep);
@@ -296,15 +351,16 @@
         $("week-btn").disabled = state.launched || state.crew.length === 0;
         $("launch-btn").disabled = state.launched || progress < 100;
         $("hint").textContent = state.launched
-          ? "Mission accomplished! Start a fresh company when you're ready for another run at the stars."
+          ? "Mission complete! Prepare the next rocket to bid for another NASA or SpaceX game contract."
           : state.crew.length === 0 ? "Hire an AI engineer to start designing your rocket. Crew salaries are paid every workday."
-          : progress < 100 ? `Crew makes ${workRate().toFixed(1)}% progress each workday. Payroll is deducted when you advance time.`
+          : progress < 100 ? `${activeMission ? `${activeMission.client} contract signed. ` : ""}Crew makes ${workRate().toFixed(1)}% progress each workday. Payroll is deducted when you advance time.`
           : "Rocket is flight-ready. The launch decision is yours, CEO.";
         $("log").innerHTML = state.log.map(item => `<div class="log-line"><span class="log-day">DAY ${String(item.day).padStart(2, "0")}</span><span>${escapeHtml(item.text)}</span></div>`).join("");
         $("launch-btn").classList.toggle("launch", progress === 100 && !state.launched);
       };
       function phaseName() {
         if (state.launched) return "Mission complete";
+        if (flight) return "In flight";
         if (!state.crew.length) return "Awaiting crew";
         if (state.progress >= 100) return "Ready for launch";
         if (state.progress >= 75) return "Flight check";
@@ -326,6 +382,14 @@
         state.quality += role.quality;
         logEvent(`${name}, AI ${role.title.toLowerCase()}, joined the team.`);
         toast(`${name} hired. Payroll: ${money(totalPayroll())} per day.`);
+        save(); render();
+      }
+      function signMission(missionId) {
+        const mission = missions.find(item => item.id === missionId);
+        if (!mission || state.launched || state.contractId || flight) return;
+        state.contractId = mission.id;
+        logEvent(`Signed the ${mission.client} game contract: ${mission.title}.`);
+        toast(`${mission.client} contract signed. Deliver the mission to earn ${money(mission.reward)}.`);
         save(); render();
       }
       function work(days) {
@@ -355,28 +419,85 @@
         save(); render();
       }
       function launch() {
-        if (state.progress < 100 || state.launched) return;
+        if (state.progress < 100 || state.launched || flight) return;
+        const mission = missions.find(item => item.id === state.contractId);
+        flight = { elapsed: 0, offset: 50, drift: 0, driftTime: 0, input: 0, safe: 0, ticks: 0 };
         $("rocket-wrap").classList.add("launching");
-        $("pad-label").textContent = "IGNITION · FIRST LIGHT IS CLIMBING";
+        $("pad-label").textContent = "IGNITION · GUIDANCE SYSTEM ACTIVE";
         $("launch-btn").disabled = true;
-        setTimeout(() => {
-          state.launched = true;
-          state.reputation = Math.min(5, state.reputation + (state.quality >= 15 ? 2 : 1));
-          const success = state.quality >= 10;
-          const reward = success ? 850000 + state.reputation * 50000 : 250000;
-          state.funds += reward;
-          const headline = success ? "FIRST LIGHT REACHES ORBIT!" : "A VALIANT FIRST FLIGHT";
-          const detail = success
-            ? `Your AI crew delivered the payload to orbit. The company earned ${money(reward)} in contracts, and its reputation is up. That's a huge first step, CEO.`
-            : `The rocket launched, but the flight data showed some systems need more attention. The company earned ${money(reward)} for the test flight. Hire more specialists on your next mission.`;
-          logEvent(success ? `First Light reached orbit. Mission contract paid ${money(reward)}!` : `First Light completed a test flight. Contract paid ${money(reward)}.`);
-          save(); render();
-          $("modal-emoji").textContent = success ? "🌌" : "🛰️";
-          $("modal-title").textContent = headline;
-          $("modal-copy").textContent = detail;
-          $("modal").classList.add("open");
-        }, 1550);
+        $("modal-emoji").textContent = "🚀";
+        $("modal-title").textContent = mission ? `${mission.client} mission: ${mission.title}` : "First Light test flight";
+        $("modal-copy").textContent = "You are in control. Keep the rocket in the green guidance corridor during ascent.";
+        $("flight-ui").hidden = false;
+        $("flight-instruction").textContent = "Guidance is nominal. Watch for crosswind calls and steer against the drift.";
+        $("flight-marker").style.left = "50%";
+        $("flight-time").textContent = "10s";
+        $("flight-score").textContent = "100%";
+        $("modal-close").hidden = true;
+        $("modal").classList.add("open");
+        flightTimer = setInterval(() => {
+          if (!flight) return;
+          flight.elapsed += 0.1;
+          flight.driftTime += 0.1;
+          if (flight.driftTime >= 1.1) {
+            flight.drift = Math.random() < 0.5 ? -1 : 1;
+            flight.driftTime = 0;
+            $("flight-instruction").textContent = flight.drift < 0
+              ? "Crosswind pushing left — steer right to correct."
+              : "Crosswind pushing right — steer left to correct.";
+          }
+          flight.offset = Math.max(4, Math.min(96, flight.offset + flight.drift * 1.6 + flight.input * 2.8));
+          flight.ticks++;
+          if (flight.offset >= 32 && flight.offset <= 68) flight.safe++;
+          $("flight-marker").style.left = `${flight.offset}%`;
+          $("flight-time").textContent = `${Math.max(0, 10 - Math.floor(flight.elapsed))}s`;
+          $("flight-score").textContent = `${Math.round((flight.safe / flight.ticks) * 100)}%`;
+          if (flight.elapsed >= 10) finishFlight();
+        }, 100);
       }
+      function finishFlight() {
+        clearInterval(flightTimer);
+        flightTimer = null;
+        const mission = missions.find(item => item.id === state.contractId);
+        const guidance = flight ? Math.round((flight.safe / flight.ticks) * 100) : 0;
+        const qualityReady = state.quality >= (mission ? mission.quality : 10);
+        const guidanceReady = guidance >= (mission ? mission.guidance : 55);
+        const success = qualityReady && guidanceReady;
+        const reward = success ? (mission ? mission.reward : 350000) : (mission ? 150000 : 100000);
+        state.funds += reward;
+        state.launched = true;
+        if (success) state.reputation = Math.min(5, state.reputation + 1);
+        logEvent(success
+          ? `${mission ? mission.client + " contract" : "First Light test flight"} completed. Guidance ${guidance}%; earned ${money(reward)}.`
+          : `Flight ended with ${guidance}% guidance and crew quality ${state.quality}. Earned ${money(reward)} in test-flight fees.`);
+        save(); render();
+        flight = null;
+        $("flight-ui").hidden = true;
+        $("modal-close").hidden = false;
+        $("modal-close").textContent = "Prepare next rocket";
+        $("modal-emoji").textContent = success ? "🌌" : "🛰️";
+        $("modal-title").textContent = success ? "MISSION SUCCESS!" : "FLIGHT COMPLETE";
+        $("modal-copy").textContent = success
+          ? `${mission ? `${mission.client} accepted the ${mission.title} delivery.` : "First Light reached orbit."} You earned ${money(reward)} and gained reputation. Your guidance score was ${guidance}%.`
+          : `The flight is complete, but ${!qualityReady ? "the crew needs more specialists for this mission" : "the rocket drifted outside the guidance corridor too often"}. You received ${money(reward)} in test-flight fees. Guidance score: ${guidance}%.`;
+      }
+      function prepareNextRocket() {
+        state.rocketNumber++;
+        state.progress = 0;
+        state.quality = state.crew.reduce((sum, member) => sum + member.quality, 0);
+        state.contractId = null;
+        state.launched = false;
+        $("rocket-wrap").classList.remove("launching");
+        $("rocket-wrap").style.transform = "";
+        $("modal").classList.remove("open");
+        $("modal-close").textContent = "Back to mission control";
+        logEvent(`OW-${String(state.rocketNumber).padStart(2, "0")} is ready for a new mission contract.`);
+        save(); render();
+      }
+      $("mission-list").addEventListener("click", event => {
+        const button = event.target.closest("[data-mission]");
+        if (button) signMission(button.dataset.mission);
+      });
       $("hire-grid").addEventListener("click", event => {
         const button = event.target.closest("[data-hire]");
         if (button) hire(button.dataset.hire);
@@ -384,12 +505,46 @@
       $("work-btn").addEventListener("click", () => work(1));
       $("week-btn").addEventListener("click", () => work(5));
       $("launch-btn").addEventListener("click", launch);
-      $("modal-close").addEventListener("click", () => $("modal").classList.remove("open"));
-      $("modal").addEventListener("click", event => { if (event.target === $("modal")) $("modal").classList.remove("open"); });
+      $("modal-close").addEventListener("click", () => {
+        if (state.launched) prepareNextRocket();
+        else $("modal").classList.remove("open");
+      });
+      $("modal").addEventListener("click", event => {
+        if (event.target === $("modal") && !flight) $("modal").classList.remove("open");
+      });
+      document.addEventListener("keydown", event => {
+        if (!flight) return;
+        if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+          event.preventDefault(); flight.input = -1;
+        } else if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+          event.preventDefault(); flight.input = 1;
+        }
+      });
+      document.addEventListener("keyup", event => {
+        if (!flight) return;
+        if (["ArrowLeft", "ArrowRight", "a", "d"].includes(event.key)) flight.input = 0;
+      });
+      document.querySelectorAll("[data-steer]").forEach(button => {
+        button.addEventListener("pointerdown", event => {
+          if (!flight) return;
+          event.preventDefault();
+          flight.input = Number(button.dataset.steer);
+        });
+        for (const eventName of ["pointerup", "pointercancel", "pointerleave"]) {
+          button.addEventListener(eventName, () => { if (flight) flight.input = 0; });
+        }
+      });
       $("reset-btn").addEventListener("click", () => {
         if (!confirm("Start a new company? This resets your funds, crew, and mission progress.")) return;
+        clearInterval(flightTimer);
+        flightTimer = null;
+        flight = null;
         state = { ...defaults, log: [...defaults.log] };
         $("rocket-wrap").classList.remove("launching");
+        $("flight-ui").hidden = true;
+        $("modal").classList.remove("open");
+        $("modal-close").hidden = false;
+        $("modal-close").textContent = "Back to mission control";
         $("pad-label").textContent = "ORBITWORKS LAUNCH COMPLEX · PAD 01";
         save(); render(); toast("A new company is yours to lead.");
       });
