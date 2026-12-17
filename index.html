@@ -229,6 +229,7 @@
               <button class="btn primary" id="work-btn" type="button">▶ Run 1 workday</button>
               <button class="btn" id="week-btn" type="button">⏩ Run 5 days</button>
               <button class="btn launch full" id="launch-btn" type="button" disabled>🚀 Authorize launch</button>
+              <button class="btn primary full" id="next-rocket-btn" type="button" hidden>🛠 Build next rocket</button>
             </div>
             <div class="notice" id="hint">Hire an AI engineer to start designing your rocket. Crew salaries are paid every workday.</div>
           </div>
@@ -350,6 +351,7 @@
         $("work-btn").disabled = state.launched || state.crew.length === 0;
         $("week-btn").disabled = state.launched || state.crew.length === 0;
         $("launch-btn").disabled = state.launched || progress < 100;
+        $("next-rocket-btn").hidden = !state.launched;
         $("hint").textContent = state.launched
           ? "Mission complete! Prepare the next rocket to bid for another NASA or SpaceX game contract."
           : state.crew.length === 0 ? "Hire an AI engineer to start designing your rocket. Crew salaries are paid every workday."
@@ -505,6 +507,7 @@
       $("work-btn").addEventListener("click", () => work(1));
       $("week-btn").addEventListener("click", () => work(5));
       $("launch-btn").addEventListener("click", launch);
+      $("next-rocket-btn").addEventListener("click", prepareNextRocket);
       $("modal-close").addEventListener("click", () => {
         if (state.launched) prepareNextRocket();
         else $("modal").classList.remove("open");
